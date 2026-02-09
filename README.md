@@ -2,7 +2,7 @@
 
 Lightweight HTTP API for accepting DDoS reports and persisting them to MongoDB. 
 Built with Javalin, using an in-memory queue and batched writes for throughput.
--# Way too much AI was used.
+###### Way too much AI was used.
 
 ## Features
 
