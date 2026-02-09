@@ -83,7 +83,7 @@ Responses:
 
 ## Development
 
-Run tests:
+Run tests: (Must have api running locally at port 8080)
 
 ```bash
 ./gradlew test
