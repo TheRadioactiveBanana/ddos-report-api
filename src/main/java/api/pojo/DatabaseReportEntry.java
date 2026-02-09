@@ -16,12 +16,6 @@ public class DatabaseReportEntry {
 
     }
 
-    public DatabaseReportEntry(String sourceAddress, PlayerEntry report){
-        this.sourceAddress = sourceAddress;
-        this.timestamp = Instant.now();
-        this.report = report;
-    }
-
     public DatabaseReportEntry(String sourceAddress, Instant timestamp, PlayerEntry report){
         this.sourceAddress = sourceAddress;
         this.timestamp = timestamp;
