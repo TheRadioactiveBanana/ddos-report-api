@@ -1,0 +1,78 @@
+plugins {
+    id 'java'
+}
+
+group = 'eradication'
+version = '1.0'
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation("io.javalin:javalin:6.7.0")
+    implementation("com.alibaba.fastjson2:fastjson2:2.0.60")
+
+    implementation("org.spongepowered:configurate-core:4.2.0")
+    implementation("org.spongepowered:configurate-yaml:4.2.0")
+
+    implementation("org.mongodb:mongodb-driver-sync:5.6.3")
+
+    implementation("org.slf4j:slf4j-api:2.0.17")
+    implementation("ch.qos.logback:logback-classic:1.5.28")
+    implementation("com.squareup.okhttp3:okhttp:5.3.2")
+
+    testImplementation("org.junit.jupiter:junit-jupiter:5.11.0")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.11.0")
+}
+
+test {
+    useJUnitPlatform()
+}
+
+def startServerProcess = { ->
+    def classpath = sourceSets.main.runtimeClasspath.asPath
+    def command = ["java", "-cp", classpath, "api.Main", "config.yml"]
+    def pb = new ProcessBuilder(command)
+    pb.directory(project.projectDir)
+    pb.redirectErrorStream(true)
+    def process = pb.start()
+    Thread.startDaemon("api-server-stdout") {
+        process.inputStream.withReader { reader ->
+            String line
+            while((line = reader.readLine()) != null){
+                println("[api] " + line)
+            }
+        }
+    }
+    return process
+}
+
+def waitForPort = { host, port, timeoutMillis ->
+    long deadline = System.currentTimeMillis() + timeoutMillis
+    while(System.currentTimeMillis() < deadline){
+        try{
+            def socket = new Socket(host as String, port as int)
+            socket.close()
+            return true
+        }catch(Exception ignored){
+            Thread.sleep(200)
+        }
+    }
+    return false
+}
+
+jar {
+    manifest {
+        attributes "Main-Class": "api.Main"
+    }
+    archiveFileName.set("reporting-api.jar")
+
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+
+    from {
+        configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
+    }
+
+    exclude "META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA"
+}
