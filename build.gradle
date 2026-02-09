@@ -30,38 +30,6 @@ test {
     useJUnitPlatform()
 }
 
-def startServerProcess = { ->
-    def classpath = sourceSets.main.runtimeClasspath.asPath
-    def command = ["java", "-cp", classpath, "api.Main", "config.yml"]
-    def pb = new ProcessBuilder(command)
-    pb.directory(project.projectDir)
-    pb.redirectErrorStream(true)
-    def process = pb.start()
-    Thread.startDaemon("api-server-stdout") {
-        process.inputStream.withReader { reader ->
-            String line
-            while((line = reader.readLine()) != null){
-                println("[api] " + line)
-            }
-        }
-    }
-    return process
-}
-
-def waitForPort = { host, port, timeoutMillis ->
-    long deadline = System.currentTimeMillis() + timeoutMillis
-    while(System.currentTimeMillis() < deadline){
-        try{
-            def socket = new Socket(host as String, port as int)
-            socket.close()
-            return true
-        }catch(Exception ignored){
-            Thread.sleep(200)
-        }
-    }
-    return false
-}
-
 jar {
     manifest {
         attributes "Main-Class": "api.Main"
