@@ -98,4 +98,4 @@ WARNING: Please consider reporting this to the maintainers of class com.alibaba.
 WARNING: sun.misc.Unsafe::arrayBaseOffset will be removed in a future release
 ```
 
-Yes, I know, I cannot be bothered to switch. If you can, you may contribute (as long as its not too different).
+Yes, I know, I cannot be bothered to switch. If you can, you may contribute (as long as it's not too different).
